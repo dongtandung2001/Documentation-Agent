@@ -1,0 +1,79 @@
+syntax = "proto3";
+
+package docagent.docgen;
+
+import "common.proto";
+
+// Document Generation Service (Rust + Tonic)
+service DocumentGeneration {
+    rpc GenerateDocumentation(GenerateDocumentationRequest) returns (stream GenerateDocumentationResponse);
+    rpc GetDocumentation(GetDocumentationRequest) returns (GetDocumentationResponse);
+    rpc ListTemplates(ListTemplatesRequest) returns (ListTemplatesResponse);
+}
+
+message GenerateDocumentationRequest {
+    string project_id = 1;
+    repeated string file_paths = 2;
+    string template = 3; // "default", "api", "readme", etc.
+    string format = 4; // "markdown", "html", "pdf", "json"
+    map<string, string> options = 5;
+    docagent.common.Metadata metadata = 6;
+}
+
+message GenerateDocumentationResponse {
+    string job_id = 1;
+    string status = 2; // "processing", "completed", "failed"
+    int32 progress_percentage = 3;
+
+    oneof result {
+        DocumentChunk chunk = 4; // Streaming chunks
+        DocumentationResult final_result = 5; // Final result
+    }
+}
+
+message DocumentChunk {
+    string content = 1;
+    string file_path = 2;
+    int32 chunk_index = 3;
+}
+
+message DocumentationResult {
+    docagent.common.Status status = 1;
+    string job_id = 2;
+    repeated GeneratedDocument documents = 3;
+    int64 generation_time_ms = 4;
+}
+
+message GeneratedDocument {
+    string file_path = 1;
+    string content = 2;
+    string format = 3;
+    int64 size_bytes = 4;
+    map<string, string> metadata = 5;
+}
+
+message GetDocumentationRequest {
+    string project_id = 1;
+    string job_id = 2;
+}
+
+message GetDocumentationResponse {
+    docagent.common.Status status = 1;
+    DocumentationResult result = 2;
+}
+
+message ListTemplatesRequest {
+    string category = 1; // optional filter
+}
+
+message ListTemplatesResponse {
+    repeated Template templates = 1;
+}
+
+message Template {
+    string id = 1;
+    string name = 2;
+    string description = 3;
+    repeated string supported_formats = 4;
+    string category = 5;
+}

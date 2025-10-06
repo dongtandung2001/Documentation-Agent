@@ -1,0 +1,46 @@
+# FastAPI and ASGI server
+fastapi>=0.104.1
+uvicorn[standard]>=0.24.0
+pydantic>=2.5.0
+pydantic-settings>=2.1.0
+
+# gRPC
+grpcio>=1.60.0
+grpcio-tools>=1.60.0
+protobuf>=4.25.1
+
+# Authentication & Security
+python-jose[cryptography]>=3.3.0
+passlib[bcrypt]>=1.7.4
+python-multipart>=0.0.6
+
+# Redis (for rate limiting and caching)
+redis>=5.0.1
+aioredis>=2.0.1
+
+# HTTP client for health checks
+httpx>=0.25.2
+
+# Rate limiting
+slowapi>=0.1.9
+
+# Circuit breaker
+pybreaker>=1.0.1
+tenacity>=8.2.3
+
+# Middleware
+python-json-logger>=2.0.7
+
+# Monitoring and observability (optional)
+opentelemetry-api>=1.21.0
+opentelemetry-sdk>=1.21.0
+opentelemetry-instrumentation-fastapi>=0.42b0
+prometheus-client>=0.19.0
+
+# Development dependencies
+pytest>=7.4.3
+pytest-asyncio>=0.21.1
+pytest-cov>=4.1.0
+black>=23.12.0
+flake8>=6.1.0
+mypy>=1.7.1

@@ -1,0 +1,68 @@
+version: '3.8'
+
+services:
+  api-gateway:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: doc-agent-api-gateway
+    ports:
+      - "8000:8000"
+    environment:
+      - ENVIRONMENT=development
+      - HOST=0.0.0.0
+      - PORT=8000
+      - LOG_LEVEL=INFO
+
+      # JWT
+      - JWT_SECRET_KEY=${JWT_SECRET_KEY:-your-secret-key-change-in-production}
+      - JWT_ALGORITHM=HS256
+      - JWT_EXPIRATION_MINUTES=60
+
+      # Redis
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - REDIS_DB=0
+
+      # Rate Limiting
+      - RATE_LIMIT_PER_MINUTE=60
+      - RATE_LIMIT_BURST=10
+
+      # gRPC Service Endpoints
+      - CODEBASE_ANALYSIS_GRPC_HOST=codebase-analysis
+      - CODEBASE_ANALYSIS_GRPC_PORT=50051
+      - DOCUMENT_GENERATION_GRPC_HOST=document-generation
+      - DOCUMENT_GENERATION_GRPC_PORT=50052
+      - DATABASE_SERVICE_GRPC_HOST=database-service
+      - DATABASE_SERVICE_GRPC_PORT=50053
+      - AGENTIC_CORE_GRPC_HOST=agentic-core
+      - AGENTIC_CORE_GRPC_PORT=50054
+
+      # Circuit Breaker
+      - CIRCUIT_BREAKER_FAILURE_THRESHOLD=5
+      - CIRCUIT_BREAKER_RECOVERY_TIMEOUT=60
+
+    depends_on:
+      - redis
+    networks:
+      - doc-agent-network
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    container_name: doc-agent-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    networks:
+      - doc-agent-network
+    restart: unless-stopped
+    command: redis-server --appendonly yes
+
+networks:
+  doc-agent-network:
+    driver: bridge
+
+volumes:
+  redis-data:

@@ -1,0 +1,96 @@
+syntax = "proto3";
+
+package docagent.codebase;
+
+import "common.proto";
+
+// Codebase Analysis Service (Rust + Tonic)
+service CodebaseAnalysis {
+    rpc UploadDocument(UploadDocumentRequest) returns (UploadDocumentResponse);
+    rpc AnalyzeDocuments(AnalyzeDocumentsRequest) returns (AnalyzeDocumentsResponse);
+    rpc GetAnalysisStatus(AnalysisStatusRequest) returns (AnalysisStatusResponse);
+    rpc ParseAST(ParseASTRequest) returns (ParseASTResponse);
+}
+
+message UploadDocumentRequest {
+    string project_id = 1;
+    string file_path = 2;
+    bytes content = 3;
+    string language = 4;
+    docagent.common.Metadata metadata = 5;
+}
+
+message UploadDocumentResponse {
+    docagent.common.Status status = 1;
+    string document_id = 2;
+    string file_hash = 3;
+}
+
+message AnalyzeDocumentsRequest {
+    string project_id = 1;
+    repeated string file_paths = 2;
+    string analysis_type = 3; // "full", "quick", "incremental"
+    docagent.common.Metadata metadata = 4;
+}
+
+message AnalyzeDocumentsResponse {
+    docagent.common.Status status = 1;
+    string job_id = 2;
+    int32 file_count = 3;
+}
+
+message AnalysisStatusRequest {
+    string job_id = 1;
+    string project_id = 2;
+}
+
+message AnalysisStatusResponse {
+    string job_id = 1;
+    string status = 2; // "pending", "processing", "completed", "failed"
+    int32 progress_percentage = 3;
+    repeated AnalysisResult results = 4;
+}
+
+message AnalysisResult {
+    string file_path = 1;
+    repeated FunctionInfo functions = 2;
+    repeated ClassInfo classes = 3;
+    repeated ImportInfo imports = 4;
+    repeated string dependencies = 5;
+    int32 complexity_score = 6;
+}
+
+message FunctionInfo {
+    string name = 1;
+    int32 line_start = 2;
+    int32 line_end = 3;
+    repeated string parameters = 4;
+    string return_type = 5;
+    string docstring = 6;
+}
+
+message ClassInfo {
+    string name = 1;
+    int32 line_start = 2;
+    int32 line_end = 3;
+    repeated string methods = 4;
+    repeated string properties = 5;
+    string docstring = 6;
+}
+
+message ImportInfo {
+    string module = 1;
+    repeated string items = 2;
+    bool is_relative = 3;
+}
+
+message ParseASTRequest {
+    string file_path = 1;
+    bytes content = 2;
+    string language = 3;
+}
+
+message ParseASTResponse {
+    docagent.common.Status status = 1;
+    string ast_json = 2; // Serialized AST
+}

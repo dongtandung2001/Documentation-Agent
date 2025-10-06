@@ -1,0 +1,114 @@
+syntax = "proto3";
+
+package docagent.agentic;
+
+import "common.proto";
+
+// Agentic Core Service (Python + FastAPI + gRPC)
+// Handles RAG pipeline and LLM interactions
+service AgenticCore {
+    rpc ProcessChatMessage(ChatMessageRequest) returns (ChatMessageResponse);
+    rpc StreamChatMessage(ChatMessageRequest) returns (stream ChatStreamResponse);
+    rpc VectorSearch(VectorSearchRequest) returns (VectorSearchResponse);
+    rpc UpsertVectors(UpsertVectorsRequest) returns (UpsertVectorsResponse);
+    rpc DeleteProjectVectors(DeleteVectorsRequest) returns (DeleteVectorsResponse);
+    rpc GetVectorStats(VectorStatsRequest) returns (VectorStatsResponse);
+}
+
+// Chat messages
+message ChatMessageRequest {
+    string project_id = 1;
+    string message = 2;
+    string conversation_id = 3;
+    repeated string context_files = 4;
+    int32 max_tokens = 5;
+    float temperature = 6;
+    docagent.common.Metadata metadata = 7;
+}
+
+message ChatMessageResponse {
+    docagent.common.Status status = 1;
+    string conversation_id = 2;
+    string message = 3;
+    repeated Source sources = 4;
+    int32 tokens_used = 5;
+    int64 response_time_ms = 6;
+}
+
+message ChatStreamResponse {
+    string conversation_id = 1;
+    oneof response {
+        string chunk = 2;
+        ChatMessageResponse final_response = 3;
+    }
+}
+
+message Source {
+    string file_path = 1;
+    int32 line_start = 2;
+    int32 line_end = 3;
+    float relevance_score = 4;
+    string content = 5;
+}
+
+// Vector operations
+message VectorSearchRequest {
+    string project_id = 1;
+    string query = 2;
+    int32 top_k = 3;
+    map<string, string> filters = 4;
+    docagent.common.Metadata metadata = 5;
+}
+
+message VectorSearchResponse {
+    docagent.common.Status status = 1;
+    repeated VectorSearchResult results = 2;
+}
+
+message VectorSearchResult {
+    string id = 1;
+    float score = 2;
+    map<string, string> metadata = 3;
+    string content = 4;
+}
+
+message UpsertVectorsRequest {
+    string project_id = 1;
+    repeated VectorData vectors = 2;
+    string namespace = 3;
+    docagent.common.Metadata metadata = 4;
+}
+
+message UpsertVectorsResponse {
+    docagent.common.Status status = 1;
+    int32 upserted_count = 2;
+}
+
+message VectorData {
+    string id = 1;
+    repeated float values = 2;
+    map<string, string> metadata = 3;
+}
+
+message DeleteVectorsRequest {
+    string project_id = 1;
+    string namespace = 2;
+    docagent.common.Metadata metadata = 3;
+}
+
+message DeleteVectorsResponse {
+    docagent.common.Status status = 1;
+    int32 deleted_count = 2;
+}
+
+message VectorStatsRequest {
+    string project_id = 1;
+}
+
+message VectorStatsResponse {
+    docagent.common.Status status = 1;
+    int32 total_vectors = 2;
+    repeated string namespaces = 3;
+    int32 dimension = 4;
+    float index_size_mb = 5;
+}

@@ -1,0 +1,42 @@
+syntax = "proto3";
+
+package docagent.common;
+
+// Common message types used across services
+
+message Empty {}
+
+message Status {
+    bool success = 1;
+    string message = 2;
+    int32 code = 3;
+}
+
+message Metadata {
+    string user_id = 1;
+    string request_id = 2;
+    int64 timestamp = 3;
+    map<string, string> custom_fields = 4;
+}
+
+message Pagination {
+    int32 page = 1;
+    int32 page_size = 2;
+    int32 total_count = 3;
+}
+
+message FileInfo {
+    string file_path = 1;
+    string language = 2;
+    int64 size_bytes = 3;
+    string hash = 4;
+    int64 last_modified = 5;
+}
+
+message ProjectInfo {
+    string project_id = 1;
+    string name = 2;
+    string description = 3;
+    int64 created_at = 4;
+    int64 updated_at = 5;
+}

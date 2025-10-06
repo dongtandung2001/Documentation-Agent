@@ -1,0 +1,51 @@
+[package]
+name = "local_agent"
+version = "0.1.0"
+edition = "2021"
+authors = ["Doc-Agent Contributors"]
+description = "A CLI-based AI agent with declarative configuration"
+license = "MIT"
+
+[dependencies]
+# CLI Framework
+clap = { version = "4.5", features = ["derive", "cargo"] }
+
+# Terminal UI
+crossterm = "0.28"
+rustyline = "14.0"
+owo-colors = "4.0"
+
+# Async Runtime
+tokio = { version = "1", features = ["full"] }
+async-trait = "0.1"
+
+# HTTP Client
+reqwest = { version = "0.12", features = ["json", "stream"] }
+futures = "0.3"
+
+# Serialization
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+# Error Handling
+eyre = "0.6"
+color-eyre = "0.6"
+thiserror = "1"
+
+# Loading Indicators
+spinners = "4.1"
+
+# Configuration
+toml = "0.8"
+
+# Utilities
+chrono = "0.4"
+dirs = "5"
+
+# Performance
+mimalloc = "0.1"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
